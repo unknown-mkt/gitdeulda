@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>깃들다 책 소개 템플릿</title>
+
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
+  <style>
+    :root {
+      /* UI 통일 컬러 & 폰트 */
+      --ui-gold: #E5C158;
+      --ui-gold-hover: #efd073;
+      --ui-bg: #111418;
+      --ui-surface: #1a1e24;
+      --ui-border: #262b33;
+      --ui-text: #e5e7eb;
+      --ui-muted: #9ba1a6;
+
+      /* 카드 색상 & 자간 변수 */
+      --bg-color: #fdfcf8;
+      --text-color: #1b1e23;
+      --line-color: #1b1e23;
+      --left-ls: -0.06em;
+      --right-ls: -0.05em;
+
+      /* 고정값: 글자 크기, 행간, 우측 단락 간격 */
+      --left-size: 36px;
+      --left-lh: 1.48;
+      --right-size: 20px;
+      --right-lh: 1.60;
+      --para-gap: 22px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #08090b;
+      color: var(--ui-text);
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* 통일된 좌측 컨트롤 패널 */
+    .controls {
+      width: 380px;
+      flex-shrink: 0;
+      background: var(--ui-bg);
+      border-right: 1px solid var(--ui-border);
+      padding: 24px;
+      overflow-y: auto;
+      height: 100vh;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .panel-header {
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--ui-border);
+    }
+
+    .panel-header h1 {
+      font-size: 17px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: -0.01em;
+    }
+
+    .panel-header p {
+      font-size: 12px;
+      color: var(--ui-muted);
+      margin-top: 4px;
+    }
+
+    .page-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 20px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--ui-border);
+    }
+
+    .page-link {
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ui-muted);
+      background-color: var(--ui-surface);
+      border: 1px solid var(--ui-border);
+      transition: all 0.15s ease;
+    }
+
+    .page-link:hover {
+      color: #ffffff;
+      border-color: #3a414d;
+    }
+
+    .page-link.active {
+      background-color: var(--ui-gold);
+      color: #121212;
+      border-color: var(--ui-gold);
+    }
+
+    .section {
+      margin-bottom: 20px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--ui-border);
+    }
+
+    .section-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ui-gold);
+      margin-bottom: 12px;
+      letter-spacing: 0.02em;
+    }
+
+    .color-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .color-row label {
+      font-size: 13px;
+      color: #d1d5db;
+    }
+
+    .color-inputs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    input[type="color"] {
+      width: 30px;
+      height: 30px;
+      border: none;
+      background: none;
+      cursor: pointer;
+    }
+
+    input[type="text"].hex-input {
+      width: 88px;
+      background: var(--ui-surface);
+      border: 1px solid var(--ui-border);
+      color: #f3f4f6;
+      padding: 5px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-family: monospace;
+    }
+
+    .logo-select-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .logo-btn {
+      background: var(--ui-surface);
+      color: var(--ui-muted);
+      border: 1px solid var(--ui-border);
+      border-radius: 6px;
+      padding: 8px 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .logo-btn.active {
+      background: var(--ui-gold);
+      color: #121212;
+      border-color: var(--ui-gold);
+    }
+
+    .logo-slot-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--ui-muted);
+    }
+
+    .btn-upload-mini {
+      background: var(--ui-surface);
+      color: #e5e7eb;
+      border: 1px solid var(--ui-border);
+      padding: 4px 8px;
+      border-radius: 5px;
+      font-size: 11px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-upload-mini:hover {
+      background: #232831;
+      border-color: #3a414d;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #d1d5db;
+      margin-bottom: 6px;
+    }
+
+    .hint {
+      font-size: 11px;
+      color: #8b92a0;
+      margin-top: 4px;
+    }
+
+    textarea, input[type="text"].text-input {
+      width: 100%;
+      background: var(--ui-surface);
+      border: 1px solid var(--ui-border);
+      color: #f9fafb;
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 13px;
+      line-height: 1.5;
+      font-family: 'Pretendard', sans-serif;
+      resize: vertical;
+    }
+
+    textarea:focus, input[type="text"].text-input:focus {
+      outline: none;
+      border-color: var(--ui-gold);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--ui-gold);
+    }
+
+    .preset-btns {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .btn-sub {
+      flex: 1;
+      background: var(--ui-surface);
+      color: #e5e7eb;
+      border: 1px solid var(--ui-border);
+      padding: 6px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .btn-sub:hover {
+      background: #232831;
+      border-color: #3a414d;
+    }
+
+    .btn-download {
+      width: 100%;
+      background: var(--ui-gold);
+      color: #121212;
+      font-weight: 700;
+      font-size: 14px;
+      border: none;
+      border-radius: 8px;
+      padding: 13px;
+      cursor: pointer;
+      margin-top: 6px;
+      margin-bottom: 16px;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-download:hover {
+      background: var(--ui-gold-hover);
+    }
+
+    /* 우측 캔버스 미리보기 영역 */
+    .preview-area {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px;
+      overflow: auto;
+    }
+
+    .card-wrapper {
+      transform-origin: center center;
+    }
+
+    #capture-card {
+      width: 864px;
+      height: 1080px;
+      min-width: 864px;
+      min-height: 1080px;
+      max-width: 864px;
+      max-height: 1080px;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      padding: 96px 76px 72px 76px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+    }
+
+    #capture-card.is-capturing {
+      box-shadow: none !important;
+    }
+
+    .card-header {
+      width: 100%;
+    }
+
+    .book-title {
+      font-family: 'Hahmlet', serif;
+      font-size: 24px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+      word-break: keep-all;
+    }
+
+    .divider {
+      width: 100%;
+      height: 1.5px;
+      background-color: var(--line-color);
+    }
+
+    .card-body {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 48px;
+      align-items: start;
+      margin-top: 320px;
+      margin-bottom: auto;
+    }
+
+    .left-quote {
+      font-family: 'Hahmlet', serif;
+      font-size: var(--left-size);
+      font-weight: 600;
+      line-height: var(--left-lh);
+      letter-spacing: var(--left-ls);
+      word-break: keep-all;
+      overflow-wrap: break-word;
+      white-space: pre-line;
+    }
+
+    .right-commentary {
+      font-family: 'Pretendard', sans-serif;
+      font-size: var(--right-size);
+      font-weight: 400;
+      line-height: var(--right-lh);
+      letter-spacing: var(--right-ls);
+      word-break: keep-all;
+      overflow-wrap: break-word;
+      display: flex;
+      flex-direction: column;
+      gap: var(--para-gap);
+      padding-top: 6px;
+    }
+
+    .right-commentary p {
+      white-space: pre-line;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-top: 24px;
+      min-height: 52px;
+    }
+
+    .logo-img {
+      height: 30px;
+      width: auto;
+      object-fit: contain;
+      display: none;
+    }
+
+    .logo-fallback {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Pretendard', sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .logo-fallback svg {
+      width: 24px;
+      height: 24px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 컨트롤 패널 -->
+  <aside class="controls">
+    <div class="panel-header">
+      <h1>깃들다 설정 패널</h1>
+      <p>책 소개 2단 템플릿</p>
+    </div>
+
+    <nav class="page-switch" aria-label="도구 전환">
+      <a href="../" class="page-link">연속 카드뉴스</a>
+      <a href="./" class="page-link active">책 소개 2단</a>
+    </nav>
+
+    <div class="section">
+      <div class="section-title">로고 색상 선택 (기본: 다크)</div>
+
+      <div class="logo-select-group">
+        <button type="button" class="logo-btn active" id="btnLogoDark" onclick="selectLogo('dark')">다크</button>
+        <button type="button" class="logo-btn" id="btnLogoGold" onclick="selectLogo('gold')">골드</button>
+        <button type="button" class="logo-btn" id="btnLogoLight" onclick="selectLogo('light')">라이트</button>
+      </div>
+
+      <div class="logo-slot-row">
+        <span id="statusDark">다크: typo_black.png</span>
+        <button type="button" class="btn-upload-mini" onclick="document.getElementById('fileDark').click()">임시 교체</button>
+        <input type="file" id="fileDark" accept="image/*" style="display:none" onchange="handleLogoFile(event, 'dark')">
+      </div>
+
+      <div class="logo-slot-row">
+        <span id="statusGold">골드: typo_gold.png</span>
+        <button type="button" class="btn-upload-mini" onclick="document.getElementById('fileGold').click()">임시 교체</button>
+        <input type="file" id="fileGold" accept="image/*" style="display:none" onchange="handleLogoFile(event, 'gold')">
+      </div>
+
+      <div class="logo-slot-row">
+        <span id="statusLight">라이트: typo_white.png</span>
+        <button type="button" class="btn-upload-mini" onclick="document.getElementById('fileLight').click()">임시 교체</button>
+        <input type="file" id="fileLight" accept="image/*" style="display:none" onchange="handleLogoFile(event, 'light')">
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">색상 설정</div>
+
+      <div class="color-row">
+        <label>배경 색</label>
+        <div class="color-inputs">
+          <input type="color" id="bgPicker" value="#fdfcf8">
+          <input type="text" class="hex-input" id="bgHex" value="#fdfcf8">
+        </div>
+      </div>
+
+      <div class="color-row">
+        <label>텍스트 색</label>
+        <div class="color-inputs">
+          <input type="color" id="textPicker" value="#1b1e23">
+          <input type="text" class="hex-input" id="textHex" value="#1b1e23">
+        </div>
+      </div>
+
+      <div class="color-row">
+        <label>가로선 색</label>
+        <div class="color-inputs">
+          <input type="color" id="linePicker" value="#1b1e23">
+          <input type="text" class="hex-input" id="lineHex" value="#1b1e23">
+        </div>
+      </div>
+
+      <div class="preset-btns">
+        <button class="btn-sub" onclick="applyPreset('#fdfcf8', '#1b1e23', '#1b1e23', 'dark')">라이트+다크로고</button>
+        <button class="btn-sub" onclick="applyPreset('#1b1e23', '#fdfcf8', '#fdfcf8', 'light')">다크+라이트로고</button>
+        <button class="btn-sub" onclick="applyPreset('#1b1e23', '#fdfcf8', '#d4af37', 'gold')">다크+골드로고</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">텍스트 내용</div>
+
+      <div class="field">
+        <label>상단 도서명</label>
+        <input type="text" class="text-input" id="inputTitle" value="여덟 빛깔 무지개">
+        <div class="hint">제목만 입력하면 『 』가 자동으로 적용됩니다.</div>
+      </div>
+
+      <div class="field">
+        <label>좌측 인용문 (Hahmlet)</label>
+        <textarea id="inputLeft" rows="6">‘여덟 번째 색깔’이라는 가능성이 효율성이라는 가위로 잘려 나가는 순간, 우리는 이미 존재하던 수많은 색채와 그 안에 담긴 삶의 의미마저 잃어버리는 것이다.</textarea>
+        <div class="hint">문장만 입력하면 큰따옴표(“ ”)가 자동으로 적용됩니다.</div>
+      </div>
+
+      <div class="field">
+        <label>우측 해설 (Pretendard)</label>
+        <textarea id="inputRight" rows="9">결국 이 소설을 관통하는 질문은 하나다. 무지개에 보이는 일곱 가지 색깔이 아니라, 그 사이에 숨어 있는 여덟 번째 색깔을 찾아낼 수 있는가.
+
+어린 시절 팔레트와 도화지 위에서 춤추던 물감을 사랑했던 화자는 ‘정답’과 ‘효율’을 요구하는 현실 앞에 점차 자기 고유의 색을 잃어간다. 우리는 단지 ‘편하다’는 이유로 선택해 온 일곱 가지 색 외에, 저마다의 고유한 감각과 삶의 의미를 잊고 사는 것은 아닐까.</textarea>
+        <div class="hint">Enter를 두 번(빈 줄) 입력하면 단락이 나뉩니다.</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">자간 설정 (크기·행간·간격 고정)</div>
+
+      <div class="field">
+        <label>좌측 인용문 자간 (Hahmlet) <span id="valLeftLs">-0.06em</span></label>
+        <input type="range" id="leftLs" min="-0.08" max="0.02" step="0.005" value="-0.06">
+      </div>
+
+      <div class="field">
+        <label>우측 해설 자간 (Pretendard) <span id="valRightLs">-0.05em</span></label>
+        <input type="range" id="rightLs" min="-0.07" max="0.02" step="0.005" value="-0.05">
+      </div>
+    </div>
+
+    <button class="btn-download" onclick="downloadImage()">PNG 이미지로 저장 (1080×1350)</button>
+  </aside>
+
+  <!-- 미리보기 -->
+  <main class="preview-area">
+    <div class="card-wrapper" id="cardWrapper">
+      <div id="capture-card">
+        <header class="card-header">
+          <div class="book-title" id="previewTitle">『여덟 빛깔 무지개』</div>
+          <div class="divider"></div>
+        </header>
+
+        <section class="card-body">
+          <div class="left-quote" id="previewLeft">“‘여덟 번째 색깔’이라는 가능성이 효율성이라는 가위로 잘려 나가는 순간, 우리는 이미 존재하던 수많은 색채와 그 안에 담긴 삶의 의미마저 잃어버리는 것이다.”</div>
+
+          <div class="right-commentary" id="previewRight"></div>
+        </section>
+
+        <footer class="card-footer">
+          <img id="footerLogoImg" class="logo-img" alt="깃들다 로고">
+          <span id="footerLogoFallback" class="logo-fallback">
+            <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+              <path d="M16 4L6 11.5L16 19L26 11.5L16 4ZM6 16.5L16 24L26 16.5V20.5L16 28L6 20.5V16.5Z"/>
+            </svg>
+            <span>깃들다</span>
+          </span>
+        </footer>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const root = document.documentElement;
+
+    // 하위 폴더(/book/) 기준 상위 경로 및 동일 폴더 탐색 지원
+    const repoLogoCandidates = {
+      dark: ['../assets/typo_black.png', '../typo_black.png', './typo_black.png', './assets/typo_black.png'],
+      gold: ['../assets/typo_gold.png', '../typo_gold.png', './typo_gold.png', './assets/typo_gold.png'],
+      light: ['../assets/typo_white.png', '../typo_white.png', './typo_white.png', './assets/typo_white.png']
+    };
+
+    let currentLogoMode = 'dark';
+    const overrideLogos = {
+      dark: null,
+      gold: null,
+      light: null
+    };
+
+    const defaultLogoColors = {
+      dark: '#1b1e23',
+      gold: '#c99b2e',
+      light: '#fdfcf8'
+    };
+
+    function showFallbackLogo() {
+      const img = document.getElementById('footerLogoImg');
+      const fallback = document.getElementById('footerLogoFallback');
+      img.style.display = 'none';
+      fallback.style.display = 'inline-flex';
+      const color = defaultLogoColors[currentLogoMode];
+      fallback.style.color = color;
+      fallback.querySelector('svg').style.fill = color;
+    }
+
+    function tryLoadLogoQueue(queue) {
+      if (!queue || queue.length === 0) {
+        showFallbackLogo();
+        return;
+      }
+      const img = document.getElementById('footerLogoImg');
+      const fallback = document.getElementById('footerLogoFallback');
+      const [currentSrc, ...rest] = queue;
+
+      img.onload = () => {
+        img.style.display = 'block';
+        fallback.style.display = 'none';
+      };
+      img.onerror = () => {
+        tryLoadLogoQueue(rest);
+      };
+      img.src = currentSrc;
+    }
+
+    function renderFooterLogo() {
+      const override = overrideLogos[currentLogoMode];
+      if (override) {
+        tryLoadLogoQueue([override]);
+      } else {
+        tryLoadLogoQueue(repoLogoCandidates[currentLogoMode]);
+      }
+    }
+
+    function selectLogo(mode) {
+      currentLogoMode = mode;
+      document.getElementById('btnLogoDark').classList.toggle('active', mode === 'dark');
+      document.getElementById('btnLogoGold').classList.toggle('active', mode === 'gold');
+      document.getElementById('btnLogoLight').classList.toggle('active', mode === 'light');
+      renderFooterLogo();
+    }
+
+    function handleLogoFile(event, mode) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        overrideLogos[mode] = e.target.result;
+        const labelMap = {
+          dark: 'statusDark',
+          gold: 'statusGold',
+          light: 'statusLight'
+        };
+        const nameMap = {
+          dark: '다크',
+          gold: '골드',
+          light: '라이트'
+        };
+        document.getElementById(labelMap[mode]).textContent = `${nameMap[mode]}: ${file.name} (임시)`;
+        selectLogo(mode);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function bindColor(pickerId, hexId, cssVar) {
+      const picker = document.getElementById(pickerId);
+      const hex = document.getElementById(hexId);
+
+      picker.addEventListener('input', (e) => {
+        hex.value = e.target.value;
+        root.style.setProperty(cssVar, e.target.value);
+      });
+
+      hex.addEventListener('input', (e) => {
+        const val = e.target.value.trim();
+        if (/^#[0-9A-Fa-f]{6}$/.test(val)) {
+          picker.value = val;
+          root.style.setProperty(cssVar, val);
+        }
+      });
+    }
+
+    bindColor('bgPicker', 'bgHex', '--bg-color');
+    bindColor('textPicker', 'textHex', '--text-color');
+    bindColor('linePicker', 'lineHex', '--line-color');
+
+    function applyPreset(bg, text, line, logoMode) {
+      document.getElementById('bgPicker').value = bg;
+      document.getElementById('bgHex').value = bg;
+      root.style.setProperty('--bg-color', bg);
+
+      document.getElementById('textPicker').value = text;
+      document.getElementById('textHex').value = text;
+      root.style.setProperty('--text-color', text);
+
+      document.getElementById('linePicker').value = line;
+      document.getElementById('lineHex').value = line;
+      root.style.setProperty('--line-color', line);
+
+      if (logoMode) {
+        selectLogo(logoMode);
+      }
+    }
+
+    function formatTitle(raw) {
+      const trimmed = raw.trim();
+      if (!trimmed) return '';
+      if (trimmed.startsWith('『') && trimmed.endsWith('』')) return trimmed;
+      return `『${trimmed}』`;
+    }
+
+    function formatQuote(raw) {
+      const trimmed = raw.trim();
+      if (!trimmed) return '';
+      if (trimmed.startsWith('“') && trimmed.endsWith('”')) return trimmed;
+      return `“${trimmed}”`;
+    }
+
+    const inputTitle = document.getElementById('inputTitle');
+    const previewTitle = document.getElementById('previewTitle');
+    inputTitle.addEventListener('input', (e) => {
+      previewTitle.textContent = formatTitle(e.target.value);
+    });
+    previewTitle.textContent = formatTitle(inputTitle.value);
+
+    const inputLeft = document.getElementById('inputLeft');
+    const previewLeft = document.getElementById('previewLeft');
+    inputLeft.addEventListener('input', (e) => {
+      previewLeft.textContent = formatQuote(e.target.value);
+    });
+    previewLeft.textContent = formatQuote(inputLeft.value);
+
+    const inputRight = document.getElementById('inputRight');
+    const previewRight = document.getElementById('previewRight');
+
+    function renderRightCommentary(raw) {
+      previewRight.innerHTML = '';
+      const normalized = raw.replace(/\r\n/g, '\n');
+      const blocks = normalized
+        .split(/\n[ \t]*\n+/)
+        .map((b) => b.trim())
+        .filter((b) => b.length > 0);
+
+      blocks.forEach((block) => {
+        const p = document.createElement('p');
+        p.textContent = block;
+        previewRight.appendChild(p);
+      });
+    }
+
+    inputRight.addEventListener('input', (e) => {
+      renderRightCommentary(e.target.value);
+    });
+    renderRightCommentary(inputRight.value);
+
+    function bindRange(rangeId, labelId, cssVar, unit) {
+      const range = document.getElementById(rangeId);
+      const label = document.getElementById(labelId);
+      range.addEventListener('input', (e) => {
+        const v = e.target.value + unit;
+        label.textContent = v;
+        root.style.setProperty(cssVar, v);
+      });
+    }
+
+    bindRange('leftLs', 'valLeftLs', '--left-ls', 'em');
+    bindRange('rightLs', 'valRightLs', '--right-ls', 'em');
+
+    function fitPreview() {
+      const area = document.querySelector('.preview-area');
+      const wrapper = document.getElementById('cardWrapper');
+      const scaleX = (area.clientWidth - 64) / 864;
+      const scaleY = (area.clientHeight - 64) / 1080;
+      const scale = Math.min(scaleX, scaleY, 1);
+      wrapper.style.transform = `scale(${scale})`;
+    }
+    window.addEventListener('resize', fitPreview);
+    fitPreview();
+
+    async function downloadImage() {
+      const wrapper = document.getElementById('cardWrapper');
+      const card = document.getElementById('capture-card');
+      const prevTransform = wrapper.style.transform;
+
+      wrapper.style.transform = 'none';
+      card.classList.add('is-capturing');
+      await document.fonts.ready;
+
+      const rawCanvas = await html2canvas(card, {
+        width: 864,
+        height: 1080,
+        scale: 1.25,
+        useCORS: true,
+        backgroundColor: null,
+        logging: false
+      });
+
+      card.classList.remove('is-capturing');
+      wrapper.style.transform = prevTransform;
+
+      const exactCanvas = document.createElement('canvas');
+      exactCanvas.width = 1080;
+      exactCanvas.height = 1350;
+      const ctx = exactCanvas.getContext('2d');
+      ctx.drawImage(rawCanvas, 0, 0, rawCanvas.width, rawCanvas.height, 0, 0, 1080, 1350);
+
+      const link = document.createElement('a');
+      link.download = 'gitdeulda_card.png';
+      link.href = exactCanvas.toDataURL('image/png');
+      link.click();
+    }
+
+    renderFooterLogo();
+  </script>
+</body>
+</html>
