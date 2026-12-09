@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>깃들다 GDD | 카드뉴스 생성기</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js"></script>
+
+  <style>
+    :root {
+      /* UI 통일 컬러 & 폰트 */
+      --ui-gold: #E5C158;
+      --ui-gold-hover: #efd073;
+      --ui-bg: #111418;
+      --ui-surface: #1a1e24;
+      --ui-border: #262b33;
+      --ui-text: #e5e7eb;
+      --ui-muted: #9ba1a6;
+      --font-myeongjo: 'Nanum Myeongjo', serif, sans-serif;
+      --font-sans: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+
+      /* 카드뉴스 테마 변수 (기본값: 다크모드) */
+      --card-bg: #12151A;
+      --card-text: #E2E7ED;
+      --card-point: #E5C158;
+    }
+
+    body.theme-light {
+      --card-bg: #FDFCF8;
+      --card-text: #1B1E23;
+      --card-point: #B88B14;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background-color: #08090b;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      color: var(--ui-text);
+      display: flex;
+      flex-direction: row;
+    }
+
+    /* 통일된 좌측 컨트롤 패널 */
+    .sidebar {
+      width: 380px;
+      height: 100vh;
+      background-color: var(--ui-bg);
+      border-right: 1px solid var(--ui-border);
+      display: flex;
+      flex-direction: column;
+      padding: 24px;
+      overflow-y: auto;
+      font-family: var(--font-sans);
+      flex-shrink: 0;
+      z-index: 10;
+    }
+
+    .panel-header {
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--ui-border);
+    }
+
+    .panel-header h1 {
+      font-family: var(--font-sans);
+      font-size: 17px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: -0.01em;
+    }
+
+    .panel-header p {
+      font-size: 12px;
+      color: var(--ui-muted);
+      margin-top: 4px;
+    }
+
+    .page-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 20px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--ui-border);
+    }
+
+    .page-link {
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ui-muted);
+      background-color: var(--ui-surface);
+      border: 1px solid var(--ui-border);
+      transition: all 0.15s ease;
+    }
+
+    .page-link:hover {
+      color: #ffffff;
+      border-color: #3a414d;
+    }
+
+    .page-link.active {
+      background-color: var(--ui-gold);
+      color: #121212;
+      border-color: var(--ui-gold);
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--ui-border);
+    }
+
+    .form-group:last-of-type {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ui-gold);
+      letter-spacing: 0.02em;
+      margin-bottom: 8px;
+    }
+
+    .theme-selector {
+      display: flex;
+      gap: 8px;
+    }
+
+    .theme-btn {
+      flex: 1;
+      padding: 9px 10px;
+      background-color: var(--ui-surface);
+      border: 1px solid var(--ui-border);
+      border-radius: 6px;
+      color: var(--ui-muted);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .theme-btn.active {
+      background-color: var(--ui-gold);
+      color: #121212;
+      border-color: var(--ui-gold);
+    }
+
+    input[type="text"], input[type="date"], select, textarea {
+      width: 100%;
+      padding: 9px 12px;
+      background-color: var(--ui-surface);
+      border: 1px solid var(--ui-border);
+      border-radius: 6px;
+      color: #f9fafb;
+      font-size: 13px;
+      outline: none;
+      font-family: var(--font-sans);
+    }
+
+    input[type="text"]:focus, input[type="date"]:focus, select:focus, textarea:focus {
+      border-color: var(--ui-gold);
+    }
+
+    select {
+      cursor: pointer;
+    }
+
+    textarea {
+      height: 150px;
+      resize: vertical;
+      font-family: var(--font-myeongjo);
+      line-height: 1.6;
+    }
+
+    .btn-download-zip {
+      width: 100%;
+      background-color: var(--ui-gold);
+      color: #121212;
+      font-family: var(--font-sans);
+      font-weight: 700;
+      border: none;
+      padding: 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      margin-top: 8px;
+      margin-bottom: 24px;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-download-zip:hover {
+      background-color: var(--ui-gold-hover);
+    }
+
+    /* 우측 메인 영역 */
+    .main-preview {
+      flex: 1;
+      height: 100vh;
+      background-color: #050607;
+      padding: 40px;
+      overflow-y: auto;
+    }
+
+    #previewContainer {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 30px;
+      justify-content: flex-start;
+      align-items: flex-start;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding-bottom: 120px;
+    }
+
+    .card-item-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 324px;
+    }
+
+    .card-zoom-box {
+      width: 324px;
+      height: 405px;
+      position: relative;
+      overflow: hidden;
+      border-radius: 8px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+      flex-shrink: 0;
+    }
+
+    .card-preview {
+      width: 1080px;
+      height: 1350px;
+      background-color: var(--card-bg);
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform-origin: top left;
+      transform: scale(0.3);
+      font-family: var(--font-myeongjo);
+      transition: background-color 0.2s ease;
+    }
+
+    .card-cover .cover-header {
+      position: absolute;
+      top: 140px; left: 125px; right: 125px;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 24px;
+      font-family: var(--font-myeongjo); font-size: 28px; color: var(--card-text);
+      letter-spacing: 1px;
+    }
+
+    .card-cover .cover-header .handle-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .card-cover .cover-header .category-text { white-space: nowrap; flex-shrink: 0; }
+
+    .card-cover .cover-title-wrap {
+      position: absolute;
+      top: 310px; left: 125px; right: 125px; height: 350px;
+      display: flex; flex-direction: column; justify-content: flex-end;
+    }
+
+    .card-cover .cover-title {
+      font-family: var(--font-myeongjo);
+      font-size: 80px; font-weight: 800; color: var(--card-text);
+      line-height: 1.4; word-break: keep-all; white-space: pre-wrap;
+      letter-spacing: -1px;
+    }
+
+    .card-cover .gold-line {
+      position: absolute;
+      top: 1060px; left: 125px; width: 180px; height: 1px;
+      background-color: var(--card-point);
+    }
+
+    .card-cover .cover-subtext {
+      position: absolute;
+      bottom: 150px; left: 125px; right: 125px;
+      font-family: var(--font-sans);
+      font-size: 20px; font-weight: 300; color: var(--card-text);
+      line-height: 1.6; word-break: keep-all;
+      text-align: justify;
+      text-justify: inter-character;
+      text-align-last: left;
+    }
+
+    .card-cover .cover-subtext strong {
+      font-family: var(--font-sans); font-weight: 500;
+    }
+
+    .card-body-slide .body-header {
+      position: absolute;
+      top: 140px; left: 125px; right: 125px;
+      font-family: var(--font-myeongjo); font-size: 24px; color: var(--card-text);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      letter-spacing: 1px;
+    }
+
+    .card-body-slide .body-content-wrap {
+      position: absolute;
+      top: 310px; left: 125px; right: 125px; bottom: 380px;
+      overflow: hidden;
+    }
+
+    .card-body-slide .body-text {
+      font-family: var(--font-myeongjo);
+      font-size: 32px; color: var(--card-text);
+      line-height: 2.2; word-break: keep-all; white-space: pre-wrap;
+      letter-spacing: -1px;
+      text-align: justify;
+      text-justify: inter-character;
+      text-align-last: left;
+    }
+
+    .card-body-slide .full-gold-line {
+      position: absolute;
+      top: 1060px; left: 125px; right: 125px; height: 1px;
+      background-color: var(--card-point);
+    }
+
+    .card-body-slide .page-number {
+      position: absolute;
+      bottom: 150px; right: 125px;
+      font-family: var(--font-myeongjo); font-size: 20px; color: var(--card-text);
+      line-height: 1;
+    }
+
+    .card-actions {
+      margin-top: 12px;
+      width: 100%;
+      text-align: center;
+    }
+
+    .btn-single-save {
+      width: 100%;
+      background-color: #20242c; color: #fff; border: 1px solid #323844;
+      padding: 10px 14px; border-radius: 6px;
+      font-family: var(--font-sans); font-size: 13px; cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-single-save:hover {
+      background-color: var(--ui-gold); color: #121212; border-color: var(--ui-gold);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 좌측 컨트롤 패널 -->
+  <aside class="sidebar">
+    <div class="panel-header">
+      <h1>깃들다 설정 패널</h1>
+      <p>연속 카드뉴스 생성기</p>
+    </div>
+
+    <nav class="page-switch" aria-label="도구 전환">
+      <a href="./" class="page-link active">연속 카드뉴스</a>
+      <a href="./book/" class="page-link">책 소개 2단</a>
+    </nav>
+
+    <div class="form-group">
+      <label>카드 테마 모드</label>
+      <div class="theme-selector">
+        <button type="button" class="theme-btn active" id="btnDark" data-theme="dark">다크 모드</button>
+        <button type="button" class="theme-btn" id="btnLight" data-theme="light">라이트 모드</button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="publishDate">발행 날짜 (파일명용)</label>
+      <input type="date" id="publishDate">
+    </div>
+
+    <div class="form-group">
+      <label for="handleSelect">상단 좌측 계정 핸들</label>
+      <select id="handleSelect">
+        <option value="@GITDEULDA">@GITDEULDA</option>
+        <option value="@AUTHOR.YONG">@AUTHOR.YONG</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="categoryInput">상단 카테고리 문구</label>
+      <input type="text" id="categoryInput" value="짧은 생각">
+    </div>
+
+    <div class="form-group">
+      <label for="textInput">원고 입력 (첫 단락=제목 / 줄바꿈 엔터 지원)</label>
+      <textarea id="textInput" placeholder="첫 번째 단락은 [제목]입니다.&#10;&#10;두 번째 단락부터는 [본문]입니다."></textarea>
+    </div>
+
+    <div class="form-group">
+      <label for="subtextInput">표지 하단 서문 문구</label>
+      <textarea id="subtextInput" style="height: 100px;">우리는 하루에도 수만 가지 생각을 합니다. 그러나 뒤돌아서면 대부분 잊기 마련입니다. 스스로 생각한 것을 잊어버릴 때의 슬픔, 얼마나 마음 아픈지요. 그러한 슬픔을 조금이라도 줄이고자 작은 노력을 해 봅니다. 이제 날아가는 생각을 꺼냅니다. 옆으로 넘기면서 천천히 읽어 주세요.</textarea>
+    </div>
+
+    <button id="zipBtn" class="btn-download-zip">전체 카드 ZIP 다운로드</button>
+  </aside>
+
+  <!-- 우측 미리보기 메인 영역 -->
+  <main class="main-preview">
+    <div id="previewContainer"></div>
+  </main>
+
+  <script>
+    (function() {
+      const ALLOWED_HANDLES = ['@GITDEULDA', '@AUTHOR.YONG'];
+      const DEFAULT_HANDLE = '@AUTHOR.YONG';
+      let currentTheme = 'dark';
+
+      try {
+        const savedTheme = localStorage.getItem('gdd_card_theme');
+        if (savedTheme === 'light' || savedTheme === 'dark') {
+          currentTheme = savedTheme;
+        }
+      } catch(e){}
+
+      function applyTheme(theme) {
+        currentTheme = theme;
+        try { localStorage.setItem('gdd_card_theme', theme); } catch(e){}
+
+        const btnDark = document.getElementById('btnDark');
+        const btnLight = document.getElementById('btnLight');
+
+        if (theme === 'light') {
+          document.body.classList.add('theme-light');
+          if (btnLight) btnLight.classList.add('active');
+          if (btnDark) btnDark.classList.remove('active');
+        } else {
+          document.body.classList.remove('theme-light');
+          if (btnDark) btnDark.classList.add('active');
+          if (btnLight) btnLight.classList.remove('active');
+        }
+        renderCards();
+      }
+
+      function getFormattedDate() {
+        const today = new Date();
+        const year = today.getFullYear();
+        const month = String(today.getMonth() + 1).padStart(2, '0');
+        const day = String(today.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+      }
+
+      function initApp() {
+        const dateInput = document.getElementById('publishDate');
+        if (dateInput && !dateInput.value) {
+          dateInput.value = getFormattedDate();
+        }
+
+        const handleSelect = document.getElementById('handleSelect');
+        if (handleSelect) {
+          let initialHandle = DEFAULT_HANDLE;
+          try {
+            const savedHandle = localStorage.getItem('gdd_card_handle');
+            if (ALLOWED_HANDLES.includes(savedHandle)) {
+              initialHandle = savedHandle;
+            }
+          } catch(e){}
+          handleSelect.value = initialHandle;
+
+          handleSelect.addEventListener('change', () => {
+            const selectedVal = ALLOWED_HANDLES.includes(handleSelect.value)
+              ? handleSelect.value
+              : DEFAULT_HANDLE;
+            handleSelect.value = selectedVal;
+            try { localStorage.setItem('gdd_card_handle', selectedVal); } catch(e){}
+            renderCards();
+          });
+        }
+
+        const btnDark = document.getElementById('btnDark');
+        const btnLight = document.getElementById('btnLight');
+        if (btnDark) btnDark.addEventListener('click', () => applyTheme('dark'));
+        if (btnLight) btnLight.addEventListener('click', () => applyTheme('light'));
+
+        const zipBtn = document.getElementById('zipBtn');
+        if (zipBtn) {
+          zipBtn.addEventListener('click', downloadAllZip);
+        }
+
+        ['textInput', 'categoryInput', 'subtextInput', 'publishDate'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.addEventListener('input', renderCards);
+        });
+
+        applyTheme(currentTheme);
+      }
+
+      function formatSubtext(str) {
+        if (!str) return '';
+        const targetPattern = /옆으로\s*넘기면서\s*(천천히\s*)?읽어\s*주세요\./g;
+        return str.replace(targetPattern, (match) => `<strong>${match}</strong>`);
+      }
+
+      function renderCards() {
+        const container = document.getElementById('previewContainer');
+        if (!container) return;
+        container.innerHTML = '';
+
+        const textEl = document.getElementById('textInput');
+        const rawText = textEl ? textEl.value.trim() : '';
+        
+        let paragraphs = rawText.split(/\n\s*\n/).filter(p => p.trim() !== '');
+        if (paragraphs.length === 0) {
+          paragraphs = ['{제목 입력 칸입니다.}', '{본문 내용을 입력해 주세요.}'];
+        }
+
+        const handleEl = document.getElementById('handleSelect');
+        const handle = (handleEl && ALLOWED_HANDLES.includes(handleEl.value))
+          ? handleEl.value
+          : DEFAULT_HANDLE;
+        const category = (document.getElementById('categoryInput') || {}).value || '짧은 생각';
+        const subtextRaw = (document.getElementById('subtextInput') || {}).value || '';
+        const formattedSubtext = formatSubtext(subtextRaw);
+        
+        const rawTitle = paragraphs[0] || '{제목 입력 칸입니다.}';
+        const cleanHeaderTitle = rawTitle.replace(/\n/g, ' ');
+
+        const coverWrap = createCardWrapper(1);
+        const coverCard = coverWrap.querySelector('.card-preview');
+        coverCard.className = 'card-preview card-cover';
+        coverCard.innerHTML = `
+          <div class="cover-header">
+            <span class="handle-text">${handle}</span>
+            <span class="category-text">${category}</span>
+          </div>
+          <div class="cover-title-wrap">
+            <div class="cover-title">${rawTitle}</div>
+          </div>
+          <div class="gold-line"></div>
+          <div class="cover-subtext">${formattedSubtext}</div>
+        `;
+        container.appendChild(coverWrap);
+
+        const bodyParagraphs = paragraphs.slice(1);
+        bodyParagraphs.forEach((para, idx) => {
+          const cardNum = idx + 2;
+          const bodyWrap = createCardWrapper(cardNum);
+          const bodyCard = bodyWrap.querySelector('.card-preview');
+          bodyCard.className = 'card-preview card-body-slide';
+          bodyCard.innerHTML = `
+            <div class="body-header">${cleanHeaderTitle}</div>
+            <div class="body-content-wrap">
+              <div class="body-text">${para.trim()}</div>
+            </div>
+            <div class="full-gold-line"></div>
+            <div class="page-number">${idx + 1}</div>
+          `;
+          container.appendChild(bodyWrap);
+        });
+      }
+
+      function createCardWrapper(pageNum) {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'card-item-wrapper';
+
+        const zoomBox = document.createElement('div');
+        zoomBox.className = 'card-zoom-box';
+
+        const card = document.createElement('div');
+        card.className = 'card-preview';
+        card.id = `card-elem-${pageNum}`;
+
+        zoomBox.appendChild(card);
+
+        const actionDiv = document.createElement('div');
+        actionDiv.className = 'card-actions';
+
+        const dateEl = document.getElementById('publishDate');
+        const dateVal = (dateEl && dateEl.value) ? dateEl.value : getFormattedDate();
+        const fileName = `${dateVal}_${pageNum}.png`;
+
+        const btn = document.createElement('button');
+        btn.className = 'btn-single-save';
+        btn.innerText = `${fileName} 저장`;
+        btn.onclick = () => downloadSingleCard(card, fileName);
+
+        actionDiv.appendChild(btn);
+        
+        wrapper.appendChild(zoomBox);
+        wrapper.appendChild(actionDiv);
+
+        return wrapper;
+      }
+
+      async function captureCardElement(cardElem) {
+        if (typeof html2canvas === 'undefined') {
+          alert('이미지 저장 라이브러리가 준비되지 않았습니다. 페이지를 새로고침해 주세요.');
+          return null;
+        }
+
+        try { await document.fonts.ready; } catch(e){}
+
+        const images = cardElem.querySelectorAll('img');
+        const imagePromises = Array.from(images).map(img => {
+          if (img.complete) return Promise.resolve();
+          return new Promise(resolve => {
+            img.onload = resolve;
+            img.onerror = resolve;
+          });
+        });
+        await Promise.all(imagePromises);
+
+        const activeBgColor = currentTheme === 'light' ? '#FDFCF8' : '#12151A';
+
+        const clone = cardElem.cloneNode(true);
+        Object.assign(clone.style, {
+          position: 'fixed',
+          left: '0px',
+          top: '0px',
+          zIndex: '-99999',
+          width: '1080px',
+          height: '1350px',
+          boxShadow: 'none',
+          transform: 'none',
+          margin: '0',
+          padding: '0',
+          backgroundColor: activeBgColor
+        });
+
+        document.body.appendChild(clone);
+
+        const canvas = await html2canvas(clone, {
+          width: 1080,
+          height: 1350,
+          scale: 1,
+          backgroundColor: activeBgColor,
+          useCORS: true,
+          allowTaint: true,
+          scrollX: 0,
+          scrollY: 0,
+          windowWidth: 1080,
+          windowHeight: 1350,
+          x: 0,
+          y: 0
+        });
+
+        document.body.removeChild(clone);
+        return new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+      }
+
+      async function downloadSingleCard(cardElem, filename) {
+        const blob = await captureCardElement(cardElem);
+        if (blob && typeof saveAs !== 'undefined') {
+          saveAs(blob, filename);
+        }
+      }
+
+      async function downloadAllZip() {
+        if (typeof JSZip === 'undefined' || typeof saveAs === 'undefined') {
+          alert('압축 파일 라이브러리가 로드되지 않았습니다.');
+          return;
+        }
+        const zip = new JSZip();
+        const cards = document.querySelectorAll('.card-preview');
+        const dateEl = document.getElementById('publishDate');
+        const dateVal = (dateEl && dateEl.value) ? dateEl.value : getFormattedDate();
+        const downloadBtn = document.getElementById('zipBtn');
+
+        const originalText = downloadBtn ? downloadBtn.innerText : '';
+        if (downloadBtn) downloadBtn.disabled = true;
+
+        for (let i = 0; i < cards.length; i++) {
+          if (downloadBtn) downloadBtn.innerText = `캡처 중... (${i + 1}/${cards.length})`;
+          await new Promise(r => setTimeout(r, 50));
+          
+          const blob = await captureCardElement(cards[i]);
+          if (blob) zip.file(`${dateVal}_${i + 1}.png`, blob);
+        }
+
+        if (downloadBtn) downloadBtn.innerText = '압축 파일 생성 중...';
+        const zipBlob = await zip.generateAsync({ type: 'blob' });
+        saveAs(zipBlob, `${dateVal}_카드뉴스.zip`);
+
+        if (downloadBtn) {
+          downloadBtn.innerText = originalText;
+          downloadBtn.disabled = false;
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initApp);
+      } else {
+        initApp();
+      }
+    })();
+  </script>
+</body>
+</html>
