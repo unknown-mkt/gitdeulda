@@ -509,7 +509,7 @@
       <div class="field">
         <label>상단 도서명</label>
         <input type="text" class="text-input" id="inputTitle" value="여덟 빛깔 무지개">
-        <div class="hint">제목만 입력하면 『 』가 자동으로 적용됩니다.</div>
+        <div class="hint">제목만 입력하면 『 』가 자동으로 적용되며, 저장 파일명에도 반영됩니다.</div>
       </div>
 
       <div class="field">
@@ -531,7 +531,7 @@
       <div class="section-title">자간 설정 (크기·행간·간격 고정)</div>
 
       <div class="field">
-        <label>좌측 인용문 자간 (Hahmlet) <span id="valLeftLs">-0.06em</span></label>
+        <label>좌측 인용문 자간 (Hahmlet) <span id="valLeftLs">-0.05em</span></label>
         <input type="range" id="leftLs" min="-0.09" max="0.01" step="0.005" value="-0.05">
       </div>
 
@@ -594,6 +594,23 @@
       gold: '#c99b2e',
       light: '#fdfcf8'
     };
+
+    // 도서명별 저장 순번 카운터(중복 파일명 방지용)
+    const exportCountsByBook = {};
+
+    function getUniqueFileName(rawTitle) {
+      const cleaned = (rawTitle || '')
+        .replace(/[『』“”"']/g, '')
+        .replace(/[\\/:*?<>|]/g, '_')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      const baseName = cleaned || 'gitdeulda_card';
+      const nextCount = (exportCountsByBook[baseName] || 0) + 1;
+      exportCountsByBook[baseName] = nextCount;
+
+      return `${baseName}_${nextCount}.png`;
+    }
 
     function showFallbackLogo() {
       const img = document.getElementById('footerLogoImg');
@@ -806,8 +823,9 @@
       const ctx = exactCanvas.getContext('2d');
       ctx.drawImage(rawCanvas, 0, 0, rawCanvas.width, rawCanvas.height, 0, 0, 1080, 1350);
 
+      const fileName = getUniqueFileName(document.getElementById('inputTitle').value);
       const link = document.createElement('a');
-      link.download = 'gitdeulda_card.png';
+      link.download = fileName;
       link.href = exactCanvas.toDataURL('image/png');
       link.click();
     }
