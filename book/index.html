@@ -515,7 +515,7 @@
       <div class="field">
         <label>좌측 인용문 (Hahmlet)</label>
         <textarea id="inputLeft" rows="6">‘여덟 번째 색깔’이라는 가능성이 효율성이라는 가위로 잘려 나가는 순간, 우리는 이미 존재하던 수많은 색채와 그 안에 담긴 삶의 의미마저 잃어버리는 것이다.</textarea>
-        <div class="hint">문장만 입력하면 큰따옴표(“ ”)가 자동으로 적용됩니다.</div>
+        <div class="hint">문장만 입력하면 큰따옴표(“ ”)와 굽은 따옴표가 미리보기에 자동 적용됩니다.</div>
       </div>
 
       <div class="field">
@@ -523,7 +523,7 @@
         <textarea id="inputRight" rows="9">결국 이 소설을 관통하는 질문은 하나다. 무지개에 보이는 일곱 가지 색깔이 아니라, 그 사이에 숨어 있는 여덟 번째 색깔을 찾아낼 수 있는가.
 
 어린 시절 팔레트와 도화지 위에서 춤추던 물감을 사랑했던 화자는 ‘정답’과 ‘효율’을 요구하는 현실 앞에 점차 자기 고유의 색을 잃어간다. 우리는 단지 ‘편하다’는 이유로 선택해 온 일곱 가지 색 외에, 저마다의 고유한 감각과 삶의 의미를 잊고 사는 것은 아닐까.</textarea>
-        <div class="hint">Enter를 두 번(빈 줄) 입력하면 단락이 나뉩니다.</div>
+        <div class="hint">Enter 두 번(빈 줄)으로 단락을 나누며, 직선 따옴표는 미리보기에서 굽은 따옴표로 변환됩니다.</div>
       </div>
     </div>
 
@@ -610,6 +610,21 @@
       exportCountsByBook[baseName] = nextCount;
 
       return `${baseName}_${nextCount}.png`;
+    }
+
+    // 미리보기 렌더링용 굽은 따옴표 자동 변환(입력창 원문은 유지)
+    function smartQuotes(str) {
+      if (!str) return '';
+
+      let out = str
+        .replace(/(^|[\s([{\u201C"‘])'/g, '$1\u2018')
+        .replace(/'/g, '\u2019');
+
+      out = out
+        .replace(/(^|[\s([{\u2018'])\"/g, '$1\u201C')
+        .replace(/\"/g, '\u201D');
+
+      return out;
     }
 
     function showFallbackLogo() {
@@ -722,17 +737,17 @@
     }
 
     function formatTitle(raw) {
-      const trimmed = raw.trim();
+      const trimmed = smartQuotes(raw).trim();
       if (!trimmed) return '';
       if (trimmed.startsWith('『') && trimmed.endsWith('』')) return trimmed;
       return `『${trimmed}』`;
     }
 
     function formatQuote(raw) {
-      const trimmed = raw.trim();
-      if (!trimmed) return '';
-      if (trimmed.startsWith('“') && trimmed.endsWith('”')) return trimmed;
-      return `“${trimmed}”`;
+      const converted = smartQuotes(raw).trim();
+      if (!converted) return '';
+      if (converted.startsWith('“') && converted.endsWith('”')) return converted;
+      return `“${converted}”`;
     }
 
     const inputTitle = document.getElementById('inputTitle');
@@ -757,7 +772,7 @@
       const normalized = raw.replace(/\r\n/g, '\n');
       const blocks = normalized
         .split(/\n[ \t]*\n+/)
-        .map((b) => b.trim())
+        .map((b) => smartQuotes(b.trim()))
         .filter((b) => b.length > 0);
 
       blocks.forEach((block) => {
