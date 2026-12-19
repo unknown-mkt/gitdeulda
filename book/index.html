@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>깃들다 책 소개 템플릿</title>
+  <title>깃들다 책 표지·소개 2단</title>
 
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -49,6 +49,7 @@
       font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
       display: flex;
       min-height: 100vh;
+      overflow: hidden;
     }
 
     /* 통일된 좌측 컨트롤 패널 */
@@ -86,7 +87,7 @@
 
     .page-switch {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(3, 1fr);
       gap: 6px;
       margin-bottom: 20px;
       padding-bottom: 18px;
@@ -97,7 +98,7 @@
       display: block;
       text-align: center;
       text-decoration: none;
-      padding: 8px 10px;
+      padding: 8px 6px;
       border-radius: 6px;
       font-size: 12px;
       font-weight: 600;
@@ -105,6 +106,8 @@
       background-color: var(--ui-surface);
       border: 1px solid var(--ui-border);
       transition: all 0.15s ease;
+      cursor: pointer;
+      font-family: 'Pretendard', sans-serif;
     }
 
     .page-link:hover {
@@ -239,7 +242,7 @@
       margin-top: 4px;
     }
 
-    textarea, input[type="text"].text-input {
+    textarea, input[type="text"].text-input, input[type="number"] {
       width: 100%;
       background: var(--ui-surface);
       border: 1px solid var(--ui-border);
@@ -252,7 +255,7 @@
       resize: vertical;
     }
 
-    textarea:focus, input[type="text"].text-input:focus {
+    textarea:focus, input[type="text"].text-input:focus, input[type="number"]:focus {
       outline: none;
       border-color: var(--ui-gold);
     }
@@ -303,9 +306,10 @@
       background: var(--ui-gold-hover);
     }
 
-    /* 우측 캔버스 미리보기 영역 */
+    /* 우측 캔버스 미리보기 영역 (책 소개 2단) */
     .preview-area {
       flex: 1;
+      height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -425,127 +429,466 @@
       width: 24px;
       height: 24px;
     }
+
+    /* 책 표지 생성기 스타일 */
+    .cover-group {
+      background: var(--ui-surface);
+      border: 1px solid var(--ui-border);
+      border-radius: 8px;
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .cover-group-title { font-size: 11px; font-weight: 700; color: var(--ui-gold); }
+    .cover-row { display: flex; gap: 6px; }
+    .cover-row > * { flex: 1; }
+    .cover-btn {
+      background: var(--ui-bg);
+      color: #d6dde8;
+      border: 1px solid var(--ui-border);
+      border-radius: 6px;
+      padding: 7px 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: 'Pretendard', sans-serif;
+    }
+    .cover-btn:hover { border-color: var(--ui-gold); }
+    .cover-btn.active { background: var(--ui-gold); border-color: var(--ui-gold); color: #121212; }
+    .cover-btn.primary { background: var(--ui-gold); border-color: var(--ui-gold); color: #121212; font-weight: 700; }
+    .cover-panel input[type="text"],
+    .cover-panel input[type="number"],
+    .cover-panel textarea {
+      padding: 7px 9px;
+      font-size: 12px;
+      background: #14171c;
+      color: #eef1f6;
+      border: 1px solid var(--ui-border);
+      border-radius: 6px;
+      width: 100%;
+    }
+    .cover-panel textarea {
+      min-height: 54px;
+      line-height: 1.45;
+    }
+    .cover-file-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      color: #c5cedd;
+    }
+    .cover-file-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .cover-file-name {
+      font-size: 10.5px;
+      color: var(--ui-muted);
+      max-width: 105px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .cover-file-input { display: none; }
+    .cover-color-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .cover-color-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .cover-panel input[type="color"] {
+      width: 32px;
+      height: 24px;
+      border: 1px solid var(--ui-border);
+      border-radius: 4px;
+      background: none;
+      cursor: pointer;
+      padding: 0;
+    }
+    .op-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    input[type="number"].op-input {
+      width: 66px;
+      padding: 4px 7px;
+      text-align: right;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+    }
+    .op-unit { font-size: 12px; color: var(--ui-muted); }
+    .inline-hint { font-size: 10.5px; color: var(--ui-muted); line-height: 1.35; }
+    .inline-warn { display: none; font-size: 10.5px; color: #fbbf24; line-height: 1.35; }
+    .inline-warn.show { display: block; }
+
+    .cover-stage {
+      flex: 1;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: #08090b;
+    }
+    #coverCanvas {
+      display: block;
+      background: #050505;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.7);
+    }
+
+    .exit-paper-btn {
+      display: none;
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 50;
+      background: rgba(24, 27, 33, 0.92);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    body.cover-paper-only .controls { display: none; }
+    body.cover-paper-only .preview-area { display: none; }
+    body.cover-paper-only .cover-stage { padding: 16px; width: 100vw; height: 100vh; }
+    body.cover-paper-only .exit-paper-btn { display: block; }
+
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: #272219;
+      color: #fde68a;
+      border: 1px solid #b45309;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      z-index: 60;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .is-hidden { display: none !important; }
+
+    @media print {
+      @page { margin: 0; }
+      html, body {
+        width: 100%;
+        height: 100%;
+        background: #050505 !important;
+        overflow: hidden !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .controls, .preview-area, .exit-paper-btn, .toast {
+        display: none !important;
+      }
+      .cover-stage {
+        display: flex !important;
+        width: 100vw !important;
+        height: 100vh !important;
+        padding: 0 !important;
+        background: #050505 !important;
+        align-items: center !important;
+        justify-content: center !important;
+      }
+      #coverCanvas {
+        max-width: 100vw !important;
+        max-height: 100vh !important;
+        width: auto !important;
+        height: auto !important;
+        box-shadow: none !important;
+      }
+    }
   </style>
 </head>
 <body>
+  <div class="toast" id="toastBanner" role="status" aria-live="polite"></div>
+  <button type="button" class="exit-paper-btn" id="exitPaperBtn">설정 열기</button>
 
   <!-- 컨트롤 패널 -->
   <aside class="controls">
     <div class="panel-header">
       <h1>깃들다 설정 패널</h1>
-      <p>책 소개 2단 템플릿</p>
+      <p id="modeSubtitle">책 소개 2단 템플릿</p>
     </div>
 
     <nav class="page-switch" aria-label="도구 전환">
       <a href="../" class="page-link">연속 카드뉴스</a>
-      <a href="./" class="page-link active">책 소개 2단</a>
+      <button type="button" class="page-link active" id="tabIntro">책 소개 2단</button>
+      <button type="button" class="page-link" id="tabCover">책 표지</button>
     </nav>
 
-    <div class="section">
-      <div class="section-title">로고 색상 선택 (기본: 다크)</div>
+    <!-- 책 소개 2단 패널 -->
+    <div id="introPanel">
+      <div class="section">
+        <div class="section-title">로고 색상 선택 (기본: 다크)</div>
 
-      <div class="logo-select-group">
-        <button type="button" class="logo-btn active" id="btnLogoDark" onclick="selectLogo('dark')">다크</button>
-        <button type="button" class="logo-btn" id="btnLogoGold" onclick="selectLogo('gold')">골드</button>
-        <button type="button" class="logo-btn" id="btnLogoLight" onclick="selectLogo('light')">라이트</button>
-      </div>
+        <div class="logo-select-group">
+          <button type="button" class="logo-btn active" id="btnLogoDark" onclick="selectLogo('dark')">다크</button>
+          <button type="button" class="logo-btn" id="btnLogoGold" onclick="selectLogo('gold')">골드</button>
+          <button type="button" class="logo-btn" id="btnLogoLight" onclick="selectLogo('light')">라이트</button>
+        </div>
 
-      <div class="logo-slot-row">
-        <span id="statusDark">다크: typo_black.png</span>
-        <button type="button" class="btn-upload-mini" onclick="document.getElementById('fileDark').click()">임시 교체</button>
-        <input type="file" id="fileDark" accept="image/*" style="display:none" onchange="handleLogoFile(event, 'dark')">
-      </div>
+        <div class="logo-slot-row">
+          <span id="statusDark">다크: typo_black.png</span>
+          <button type="button" class="btn-upload-mini" onclick="document.getElementById('fileDark').click()">임시 교체</button>
+          <input type="file" id="fileDark" accept="image/*" style="display:none" onchange="handleLogoFile(event, 'dark')">
+        </div>
 
-      <div class="logo-slot-row">
-        <span id="statusGold">골드: typo_gold.png</span>
-        <button type="button" class="btn-upload-mini" onclick="document.getElementById('fileGold').click()">임시 교체</button>
-        <input type="file" id="fileGold" accept="image/*" style="display:none" onchange="handleLogoFile(event, 'gold')">
-      </div>
+        <div class="logo-slot-row">
+          <span id="statusGold">골드: typo_gold.png</span>
+          <button type="button" class="btn-upload-mini" onclick="document.getElementById('fileGold').click()">임시 교체</button>
+          <input type="file" id="fileGold" accept="image/*" style="display:none" onchange="handleLogoFile(event, 'gold')">
+        </div>
 
-      <div class="logo-slot-row">
-        <span id="statusLight">라이트: typo_white.png</span>
-        <button type="button" class="btn-upload-mini" onclick="document.getElementById('fileLight').click()">임시 교체</button>
-        <input type="file" id="fileLight" accept="image/*" style="display:none" onchange="handleLogoFile(event, 'light')">
-      </div>
-    </div>
-
-    <div class="section">
-      <div class="section-title">색상 설정</div>
-
-      <div class="color-row">
-        <label>배경 색</label>
-        <div class="color-inputs">
-          <input type="color" id="bgPicker" value="#fdfcf8">
-          <input type="text" class="hex-input" id="bgHex" value="#fdfcf8">
+        <div class="logo-slot-row">
+          <span id="statusLight">라이트: typo_white.png</span>
+          <button type="button" class="btn-upload-mini" onclick="document.getElementById('fileLight').click()">임시 교체</button>
+          <input type="file" id="fileLight" accept="image/*" style="display:none" onchange="handleLogoFile(event, 'light')">
         </div>
       </div>
 
-      <div class="color-row">
-        <label>텍스트 색</label>
-        <div class="color-inputs">
-          <input type="color" id="textPicker" value="#1b1e23">
-          <input type="text" class="hex-input" id="textHex" value="#1b1e23">
+      <div class="section">
+        <div class="section-title">색상 설정</div>
+
+        <div class="color-row">
+          <label>배경 색</label>
+          <div class="color-inputs">
+            <input type="color" id="bgPicker" value="#fdfcf8">
+            <input type="text" class="hex-input" id="bgHex" value="#fdfcf8">
+          </div>
+        </div>
+
+        <div class="color-row">
+          <label>텍스트 색</label>
+          <div class="color-inputs">
+            <input type="color" id="textPicker" value="#1b1e23">
+            <input type="text" class="hex-input" id="textHex" value="#1b1e23">
+          </div>
+        </div>
+
+        <div class="color-row">
+          <label>가로선 색</label>
+          <div class="color-inputs">
+            <input type="color" id="linePicker" value="#1b1e23">
+            <input type="text" class="hex-input" id="lineHex" value="#1b1e23">
+          </div>
+        </div>
+
+        <div class="preset-btns">
+          <button class="btn-sub" onclick="applyPreset('#fdfcf8', '#1b1e23', '#1b1e23', 'dark')">라이트+다크로고</button>
+          <button class="btn-sub" onclick="applyPreset('#1b1e23', '#fdfcf8', '#fdfcf8', 'light')">다크+라이트로고</button>
+          <button class="btn-sub" onclick="applyPreset('#1b1e23', '#fdfcf8', '#d4af37', 'gold')">다크+골드로고</button>
         </div>
       </div>
 
-      <div class="color-row">
-        <label>가로선 색</label>
-        <div class="color-inputs">
-          <input type="color" id="linePicker" value="#1b1e23">
-          <input type="text" class="hex-input" id="lineHex" value="#1b1e23">
+      <div class="section">
+        <div class="section-title">텍스트 내용</div>
+
+        <div class="field">
+          <label>상단 도서명</label>
+          <input type="text" class="text-input" id="inputTitle" value="여덟 빛깔 무지개">
+          <div class="hint">제목만 입력하면 『 』가 자동으로 적용되며, 저장 파일명에도 반영됩니다.</div>
         </div>
-      </div>
 
-      <div class="preset-btns">
-        <button class="btn-sub" onclick="applyPreset('#fdfcf8', '#1b1e23', '#1b1e23', 'dark')">라이트+다크로고</button>
-        <button class="btn-sub" onclick="applyPreset('#1b1e23', '#fdfcf8', '#fdfcf8', 'light')">다크+라이트로고</button>
-        <button class="btn-sub" onclick="applyPreset('#1b1e23', '#fdfcf8', '#d4af37', 'gold')">다크+골드로고</button>
-      </div>
-    </div>
+        <div class="field">
+          <label>좌측 인용문 (Hahmlet)</label>
+          <textarea id="inputLeft" rows="6">‘여덟 번째 색깔’이라는 가능성이 효율성이라는 가위로 잘려 나가는 순간, 우리는 이미 존재하던 수많은 색채와 그 안에 담긴 삶의 의미마저 잃어버리는 것이다.</textarea>
+          <div class="hint">문장만 입력하면 큰따옴표(“ ”)와 굽은 따옴표가 미리보기에 자동 적용됩니다.</div>
+        </div>
 
-    <div class="section">
-      <div class="section-title">텍스트 내용</div>
-
-      <div class="field">
-        <label>상단 도서명</label>
-        <input type="text" class="text-input" id="inputTitle" value="여덟 빛깔 무지개">
-        <div class="hint">제목만 입력하면 『 』가 자동으로 적용되며, 저장 파일명에도 반영됩니다.</div>
-      </div>
-
-      <div class="field">
-        <label>좌측 인용문 (Hahmlet)</label>
-        <textarea id="inputLeft" rows="6">‘여덟 번째 색깔’이라는 가능성이 효율성이라는 가위로 잘려 나가는 순간, 우리는 이미 존재하던 수많은 색채와 그 안에 담긴 삶의 의미마저 잃어버리는 것이다.</textarea>
-        <div class="hint">문장만 입력하면 큰따옴표(“ ”)와 굽은 따옴표가 미리보기에 자동 적용됩니다.</div>
-      </div>
-
-      <div class="field">
-        <label>우측 해설 (Pretendard)</label>
-        <textarea id="inputRight" rows="9">결국 이 소설을 관통하는 질문은 하나다. 무지개에 보이는 일곱 가지 색깔이 아니라, 그 사이에 숨어 있는 여덟 번째 색깔을 찾아낼 수 있는가.
+        <div class="field">
+          <label>우측 해설 (Pretendard)</label>
+          <textarea id="inputRight" rows="9">결국 이 소설을 관통하는 질문은 하나다. 무지개에 보이는 일곱 가지 색깔이 아니라, 그 사이에 숨어 있는 여덟 번째 색깔을 찾아낼 수 있는가.
 
 어린 시절 팔레트와 도화지 위에서 춤추던 물감을 사랑했던 화자는 ‘정답’과 ‘효율’을 요구하는 현실 앞에 점차 자기 고유의 색을 잃어간다. 우리는 단지 ‘편하다’는 이유로 선택해 온 일곱 가지 색 외에, 저마다의 고유한 감각과 삶의 의미를 잊고 사는 것은 아닐까.</textarea>
-        <div class="hint">Enter 두 번(빈 줄)으로 단락을 나누며, 직선 따옴표는 미리보기에서 굽은 따옴표로 변환됩니다.</div>
+          <div class="hint">Enter 두 번(빈 줄)으로 단락을 나누며, 직선 따옴표는 미리보기에서 굽은 따옴표로 변환됩니다.</div>
+        </div>
       </div>
+
+      <div class="section">
+        <div class="section-title">자간 설정 (크기·행간·간격 고정)</div>
+
+        <div class="field">
+          <label>좌측 인용문 자간 (Hahmlet) <span id="valLeftLs">-0.05em</span></label>
+          <input type="range" id="leftLs" min="-0.09" max="0.01" step="0.005" value="-0.05">
+        </div>
+
+        <div class="field">
+          <label>우측 해설 자간 (Pretendard) <span id="valRightLs">-0.05em</span></label>
+          <input type="range" id="rightLs" min="-0.08" max="0.01" step="0.005" value="-0.05">
+        </div>
+      </div>
+
+      <button class="btn-download" onclick="downloadImage()">PNG 이미지로 저장 (1080×1350)</button>
     </div>
 
-    <div class="section">
-      <div class="section-title">자간 설정 (크기·행간·간격 고정)</div>
-
-      <div class="field">
-        <label>좌측 인용문 자간 (Hahmlet) <span id="valLeftLs">-0.05em</span></label>
-        <input type="range" id="leftLs" min="-0.09" max="0.01" step="0.005" value="-0.05">
+    <!-- 책 표지 패널 -->
+    <div id="coverPanel" class="cover-panel is-hidden">
+      <div class="cover-group">
+        <div class="cover-group-title">규격 &amp; 컬럼 &amp; 폰트</div>
+        <div class="cover-row" id="sizeButtonsClean">
+          <button type="button" class="cover-btn active" data-w="1400" data-h="2000">1400×2000</button>
+          <button type="button" class="cover-btn" data-w="1600" data-h="2400">1600×2400</button>
+          <button type="button" class="cover-btn" data-w="1600" data-h="2560">1600×2560</button>
+        </div>
+        <div class="cover-row" id="colButtonsClean">
+          <button type="button" class="cover-btn" data-cols="14">14컬럼</button>
+          <button type="button" class="cover-btn active" data-cols="16">16컬럼</button>
+          <button type="button" class="cover-btn" data-cols="18">18컬럼</button>
+        </div>
+        <div class="cover-row" id="fontButtons">
+          <button type="button" class="cover-btn active" data-font="pretendard">프리텐다드</button>
+          <button type="button" class="cover-btn" data-font="maruburi">마루부리</button>
+        </div>
       </div>
 
-      <div class="field">
-        <label>우측 해설 자간 (Pretendard) <span id="valRightLs">-0.05em</span></label>
-        <input type="range" id="rightLs" min="-0.08" max="0.01" step="0.005" value="-0.05">
+      <div class="cover-group">
+        <div class="cover-group-title">장르 · 저자</div>
+        <input type="text" id="genreInput" placeholder="장르 (예: 인문학 에세이, 단편 소설)">
+        <input type="text" id="authorInput" placeholder="저자명">
+      </div>
+
+      <div class="cover-group">
+        <div class="cover-group-title">로고 선택</div>
+        <div class="cover-row" id="logoModeButtons">
+          <button type="button" class="cover-btn active" data-logo="white">화이트</button>
+          <button type="button" class="cover-btn" data-logo="black">블랙</button>
+          <button type="button" class="cover-btn" data-logo="text">텍스트</button>
+        </div>
+        <div class="cover-file-row">
+          <span>화이트 로고 파일</span>
+          <div class="cover-file-right">
+            <span class="cover-file-name" id="whiteFileName">미선택</span>
+            <label class="btn-upload-mini" for="whiteLogoFile">파일 선택</label>
+            <input type="file" class="cover-file-input" id="whiteLogoFile" accept="image/*">
+          </div>
+        </div>
+        <div class="cover-file-row">
+          <span>블랙 로고 파일</span>
+          <div class="cover-file-right">
+            <span class="cover-file-name" id="blackFileName">미선택</span>
+            <label class="btn-upload-mini" for="blackLogoFile">파일 선택</label>
+            <input type="file" class="cover-file-input" id="blackLogoFile" accept="image/*">
+          </div>
+        </div>
+        <input type="text" id="logoTextInput" placeholder="텍스트 모드용 문구 (예: 깃들다)">
+        <div class="cover-color-item">
+          <span>로고 너비 비율</span>
+          <div class="op-input-wrap">
+            <input type="number" class="op-input" id="logoScale" min="5" max="50" step="1" value="12" aria-label="로고 너비 비율 퍼센트">
+            <span class="op-unit">%</span>
+          </div>
+        </div>
+        <div class="inline-hint">로컬 파일로 열었을 때는 파일 선택으로 화이트·블랙 로고 이미지를 불러오세요.</div>
+        <div class="inline-warn" id="logoWarn"></div>
+      </div>
+
+      <div class="cover-group">
+        <div class="cover-group-title">색상 (HEX) &amp; 격자 농도 흐름</div>
+        <div class="cover-row" id="waveButtonsActual">
+          <button type="button" class="cover-btn active" data-wave="lowToHigh">좌저우고</button>
+          <button type="button" class="cover-btn" data-wave="highToLow">좌고우저</button>
+          <button type="button" class="cover-btn" data-wave="flat">균일</button>
+        </div>
+        <div class="cover-color-item">
+          <span>배경</span>
+          <div class="cover-color-controls">
+            <input type="color" id="coverBgColor">
+            <input type="text" class="hex-input" id="coverBgHex" maxlength="7" aria-label="배경 HEX">
+          </div>
+        </div>
+        <div class="cover-color-item">
+          <span>격자 글자</span>
+          <div class="cover-color-controls">
+            <input type="color" id="coverCloudColor">
+            <input type="text" class="hex-input" id="coverCloudHex" maxlength="7" aria-label="격자 글자 HEX">
+          </div>
+        </div>
+        <div class="cover-color-item">
+          <span>격자 투명도</span>
+          <div class="op-input-wrap">
+            <input type="number" class="op-input" id="coverCloudOp" min="1" max="100" step="1" value="24" aria-label="격자 투명도 퍼센트">
+            <span class="op-unit">%</span>
+          </div>
+        </div>
+        <div class="cover-color-item">
+          <span>제목</span>
+          <div class="cover-color-controls">
+            <input type="color" id="coverTitleColor">
+            <input type="text" class="hex-input" id="coverTitleHex" maxlength="7" aria-label="제목 HEX">
+          </div>
+        </div>
+        <div class="cover-color-item">
+          <span>부제목</span>
+          <div class="cover-color-controls">
+            <input type="color" id="coverSubColor">
+            <input type="text" class="hex-input" id="coverSubHex" maxlength="7" aria-label="부제목 HEX">
+          </div>
+        </div>
+        <div class="cover-color-item">
+          <span>장르·저자·텍스트</span>
+          <div class="cover-color-controls">
+            <input type="color" id="coverMetaColor">
+            <input type="text" class="hex-input" id="coverMetaHex" maxlength="7" aria-label="장르·저자·텍스트 HEX">
+          </div>
+        </div>
+      </div>
+
+      <div class="cover-group">
+        <div class="cover-group-title">시작 열 · 줄바꿈 · 띄어쓰기 · 격자 재배치</div>
+        <div class="cover-row" id="alignButtons">
+          <button type="button" class="cover-btn active" data-align="col2">2열 시작</button>
+          <button type="button" class="cover-btn" data-align="center">가운데</button>
+          <button type="button" class="cover-btn" data-align="left">좌측</button>
+          <button type="button" class="cover-btn" data-align="right">우측</button>
+        </div>
+        <textarea id="coverTitleInput" placeholder="제목 (엔터로 줄바꿈, 띄어쓰기 반영)"></textarea>
+        <textarea id="coverSubInput" placeholder="부제목 (옵션 · 비워두면 생략)"></textarea>
+        <textarea id="coverWordsInput" placeholder="연관 단어 (쉼표 또는 줄바꿈 구분)"></textarea>
+        <div class="cover-row" id="rearrangeButtonsClean">
+          <button type="button" class="cover-btn" id="shuffleToggleBtn">무작위 섞기</button>
+          <button type="button" class="cover-btn" id="shuffleBtn">배치 변경</button>
+        </div>
+      </div>
+
+      <div class="cover-group">
+        <div class="cover-row">
+          <button type="button" class="cover-btn primary" id="pngBtn">PNG 저장</button>
+          <button type="button" class="cover-btn" id="paperOnlyBtn">종이만 보기</button>
+        </div>
+        <div class="cover-row">
+          <button type="button" class="cover-btn" id="pdfBtn">인쇄/PDF</button>
+        </div>
       </div>
     </div>
-
-    <button class="btn-download" onclick="downloadImage()">PNG 이미지로 저장 (1080×1350)</button>
   </aside>
 
-  <!-- 미리보기 -->
-  <main class="preview-area">
+  <!-- 미리보기: 책 소개 2단 -->
+  <main class="preview-area" id="introStage">
     <div class="card-wrapper" id="cardWrapper">
       <div id="capture-card">
         <header class="card-header">
@@ -572,10 +915,40 @@
     </div>
   </main>
 
+  <!-- 미리보기: 책 표지 -->
+  <main class="cover-stage is-hidden" id="coverStage">
+    <canvas id="coverCanvas"></canvas>
+  </main>
+
   <script>
+    /* ==================== 탭 전환 ==================== */
+    let activeBookMode = 'intro';
+    function setBookMode(mode) {
+      activeBookMode = mode === 'cover' ? 'cover' : 'intro';
+      const isCover = activeBookMode === 'cover';
+
+      document.getElementById('tabIntro').classList.toggle('active', !isCover);
+      document.getElementById('tabCover').classList.toggle('active', isCover);
+      document.getElementById('modeSubtitle').textContent = isCover ? '책 표지 생성기' : '책 소개 2단 템플릿';
+
+      document.getElementById('introPanel').classList.toggle('is-hidden', isCover);
+      document.getElementById('coverPanel').classList.toggle('is-hidden', !isCover);
+      document.getElementById('introStage').classList.toggle('is-hidden', isCover);
+      document.getElementById('coverStage').classList.toggle('is-hidden', !isCover);
+
+      if (isCover) {
+        if (window.__fitCoverPreview) window.__fitCoverPreview();
+        if (window.__drawCover) window.__drawCover();
+      } else {
+        fitPreview();
+      }
+    }
+    document.getElementById('tabIntro').addEventListener('click', () => setBookMode('intro'));
+    document.getElementById('tabCover').addEventListener('click', () => setBookMode('cover'));
+
+    /* ==================== 책 소개 2단 ==================== */
     const root = document.documentElement;
 
-    // 하위 폴더(/book/) 기준 상위 경로 및 동일 폴더 탐색 지원
     const repoLogoCandidates = {
       dark: ['../assets/typo_black.png', '../typo_black.png', './typo_black.png', './assets/typo_black.png'],
       gold: ['../assets/typo_gold.png', '../typo_gold.png', './typo_gold.png', './assets/typo_gold.png'],
@@ -583,19 +956,8 @@
     };
 
     let currentLogoMode = 'dark';
-    const overrideLogos = {
-      dark: null,
-      gold: null,
-      light: null
-    };
-
-    const defaultLogoColors = {
-      dark: '#1b1e23',
-      gold: '#c99b2e',
-      light: '#fdfcf8'
-    };
-
-    // 도서명별 저장 순번 카운터(중복 파일명 방지용)
+    const overrideLogos = { dark: null, gold: null, light: null };
+    const defaultLogoColors = { dark: '#1b1e23', gold: '#c99b2e', light: '#fdfcf8' };
     const exportCountsByBook = {};
 
     function getUniqueFileName(rawTitle) {
@@ -604,26 +966,20 @@
         .replace(/[\\/:*?<>|]/g, '_')
         .replace(/\s+/g, ' ')
         .trim();
-
       const baseName = cleaned || 'gitdeulda_card';
       const nextCount = (exportCountsByBook[baseName] || 0) + 1;
       exportCountsByBook[baseName] = nextCount;
-
       return `${baseName}_${nextCount}.png`;
     }
 
-    // 미리보기 렌더링용 굽은 따옴표 자동 변환(입력창 원문은 유지)
     function smartQuotes(str) {
       if (!str) return '';
-
       let out = str
         .replace(/(^|[\s([{\u201C"‘])'/g, '$1\u2018')
         .replace(/'/g, '\u2019');
-
       out = out
         .replace(/(^|[\s([{\u2018'])\"/g, '$1\u201C')
         .replace(/\"/g, '\u201D');
-
       return out;
     }
 
@@ -645,14 +1001,11 @@
       const img = document.getElementById('footerLogoImg');
       const fallback = document.getElementById('footerLogoFallback');
       const [currentSrc, ...rest] = queue;
-
       img.onload = () => {
         img.style.display = 'block';
         fallback.style.display = 'none';
       };
-      img.onerror = () => {
-        tryLoadLogoQueue(rest);
-      };
+      img.onerror = () => tryLoadLogoQueue(rest);
       img.src = currentSrc;
     }
 
@@ -676,20 +1029,11 @@
     function handleLogoFile(event, mode) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
-
       const reader = new FileReader();
       reader.onload = (e) => {
         overrideLogos[mode] = e.target.result;
-        const labelMap = {
-          dark: 'statusDark',
-          gold: 'statusGold',
-          light: 'statusLight'
-        };
-        const nameMap = {
-          dark: '다크',
-          gold: '골드',
-          light: '라이트'
-        };
+        const labelMap = { dark: 'statusDark', gold: 'statusGold', light: 'statusLight' };
+        const nameMap = { dark: '다크', gold: '골드', light: '라이트' };
         document.getElementById(labelMap[mode]).textContent = `${nameMap[mode]}: ${file.name} (임시)`;
         selectLogo(mode);
       };
@@ -699,12 +1043,10 @@
     function bindColor(pickerId, hexId, cssVar) {
       const picker = document.getElementById(pickerId);
       const hex = document.getElementById(hexId);
-
       picker.addEventListener('input', (e) => {
         hex.value = e.target.value;
         root.style.setProperty(cssVar, e.target.value);
       });
-
       hex.addEventListener('input', (e) => {
         const val = e.target.value.trim();
         if (/^#[0-9A-Fa-f]{6}$/.test(val)) {
@@ -722,18 +1064,13 @@
       document.getElementById('bgPicker').value = bg;
       document.getElementById('bgHex').value = bg;
       root.style.setProperty('--bg-color', bg);
-
       document.getElementById('textPicker').value = text;
       document.getElementById('textHex').value = text;
       root.style.setProperty('--text-color', text);
-
       document.getElementById('linePicker').value = line;
       document.getElementById('lineHex').value = line;
       root.style.setProperty('--line-color', line);
-
-      if (logoMode) {
-        selectLogo(logoMode);
-      }
+      if (logoMode) selectLogo(logoMode);
     }
 
     function formatTitle(raw) {
@@ -774,7 +1111,6 @@
         .split(/\n[ \t]*\n+/)
         .map((b) => smartQuotes(b.trim()))
         .filter((b) => b.length > 0);
-
       blocks.forEach((block) => {
         const p = document.createElement('p');
         p.textContent = block;
@@ -782,9 +1118,7 @@
       });
     }
 
-    inputRight.addEventListener('input', (e) => {
-      renderRightCommentary(e.target.value);
-    });
+    inputRight.addEventListener('input', (e) => renderRightCommentary(e.target.value));
     renderRightCommentary(inputRight.value);
 
     function bindRange(rangeId, labelId, cssVar, unit) {
@@ -803,6 +1137,7 @@
     function fitPreview() {
       const area = document.querySelector('.preview-area');
       const wrapper = document.getElementById('cardWrapper');
+      if (!area || !wrapper || area.classList.contains('is-hidden')) return;
       const scaleX = (area.clientWidth - 64) / 864;
       const scaleY = (area.clientHeight - 64) / 1080;
       const scale = Math.min(scaleX, scaleY, 1);
@@ -846,6 +1181,565 @@
     }
 
     renderFooterLogo();
+
+    /* ==================== 책 표지 생성기 ==================== */
+    (function() {
+      const DEFAULT_COVER = {
+        title: "무사유의 감옥",
+        subtitle: "AI시대, 길들여진 인간의 실존",
+        genre: "인문학 에세이",
+        author: "",
+        logoText: "깃들다",
+        bg: "#050505",
+        cloud: "#8b929e",
+        cloudOp: 24,
+        titleColor: "#ffffff",
+        subColor: "#e2e8f0",
+        metaColor: "#cbd5e1",
+        words: "사유, 성찰, 질문, 의식, 자각, 판단, 알고리즘, 자동화, 추천, 효율, 속도, 편의, 실존, 자유, 선택, 주체, 태도, 고독, 감옥, 규율, 습관, 복종, 길들임, 경계"
+      };
+
+      const FONT_WEIGHTS = {
+        pretendard: { title: 800, sub: 700, meta: 400, cloud: 400, logo: 600, sizeFactor: 1 },
+        maruburi: { title: 700, sub: 600, meta: 400, cloud: 300, logo: 600, sizeFactor: 0.96 }
+      };
+
+      const state = {
+        w: 1400, h: 2000, cols: 16, font: "pretendard", align: "col2",
+        wave: "lowToHigh",
+        shuffled: false,
+        logoMode: "white",
+        logoScale: 12,
+        bg: "#050505", cloud: "#8b929e", cloudOp: 24,
+        titleColor: "#ffffff", subColor: "#e2e8f0", metaColor: "#cbd5e1",
+        genre: "", author: "", logoText: "깃들다",
+        title: "", subtitle: "", words: "", seed: 1
+      };
+
+      const logoImages = { white: null, black: null };
+      const $ = id => document.getElementById(id);
+      const stage = $("coverStage");
+      const canvas = $("coverCanvas");
+      const ctx = canvas.getContext("2d");
+
+      const coverLogoCandidates = {
+        white: ["./typo_white@2x.png", "./typo_white.png", "../assets/typo_white.png", "../typo_white.png"],
+        black: ["./typo_black@2x.png", "./typo_black.png", "../assets/typo_black.png", "../typo_black.png"]
+      };
+
+      function tryLoadCoverLogo(mode, queue) {
+        if (!queue || !queue.length) return;
+        const [src, ...rest] = queue;
+        const img = new Image();
+        img.onload = () => {
+          logoImages[mode] = img;
+          $(mode === "white" ? "whiteFileName" : "blackFileName").textContent = "자동 로드됨";
+          updateLogoWarning();
+          draw();
+        };
+        img.onerror = () => tryLoadCoverLogo(mode, rest);
+        img.src = src;
+      }
+
+      function tryAutoLoadLogos() {
+        if (window.location.protocol === "file:") return;
+        tryLoadCoverLogo("white", coverLogoCandidates.white);
+        tryLoadCoverLogo("black", coverLogoCandidates.black);
+      }
+
+      function pickActiveLogoImage() {
+        if (state.logoMode === "text") return null;
+        if (state.logoMode === "white") return logoImages.white;
+        if (state.logoMode === "black") return logoImages.black;
+        return null;
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = $("toastBanner");
+        el.textContent = msg;
+        el.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+      }
+
+      function hasKeywords() {
+        return state.words.split(/[\n,]+/).map(w => w.trim()).filter(Boolean).length > 0;
+      }
+
+      function updateLogoWarning() {
+        const warnEl = $("logoWarn");
+        let msg = "";
+        if (state.logoMode === "white" && !logoImages.white) {
+          msg = "화이트 로고 이미지가 아직 선택되지 않았습니다.";
+        } else if (state.logoMode === "black" && !logoImages.black) {
+          msg = "블랙 로고 이미지가 아직 선택되지 않았습니다.";
+        } else if (state.logoMode === "text" && !(state.logoText || "").trim()) {
+          msg = "텍스트 모드 문구가 비어 있습니다.";
+        }
+        warnEl.textContent = msg;
+        warnEl.classList.toggle("show", Boolean(msg));
+      }
+
+      const colorPairs = [
+        { stateKey: "bg", picker: $("coverBgColor"), hex: $("coverBgHex") },
+        { stateKey: "cloud", picker: $("coverCloudColor"), hex: $("coverCloudHex") },
+        { stateKey: "titleColor", picker: $("coverTitleColor"), hex: $("coverTitleHex") },
+        { stateKey: "subColor", picker: $("coverSubColor"), hex: $("coverSubHex") },
+        { stateKey: "metaColor", picker: $("coverMetaColor"), hex: $("coverMetaHex") }
+      ];
+
+      const inputs = {
+        genre: $("genreInput"),
+        author: $("authorInput"),
+        logoText: $("logoTextInput"),
+        logoScale: $("logoScale"),
+        cloudOp: $("coverCloudOp"),
+        title: $("coverTitleInput"),
+        subtitle: $("coverSubInput"),
+        words: $("coverWordsInput")
+      };
+
+      function normalizeHex(raw) {
+        let v = (raw || "").trim();
+        if (!v) return null;
+        if (!v.startsWith("#")) v = "#" + v;
+        if (/^#[0-9a-fA-F]{3}$/.test(v)) v = "#" + v[1] + v[1] + v[2] + v[2] + v[3] + v[3];
+        if (/^#[0-9a-fA-F]{6}$/.test(v)) return v.toLowerCase();
+        return null;
+      }
+
+      function syncColorInputs() {
+        for (const pair of colorPairs) {
+          const val = normalizeHex(state[pair.stateKey]) || "#000000";
+          state[pair.stateKey] = val;
+          pair.picker.value = val;
+          pair.hex.value = val.toUpperCase();
+        }
+      }
+
+      function getFontFamily(weight = 400, sizePx = 32) {
+        if (state.font === "maruburi") {
+          return `${weight} ${sizePx}px "MaruBuri", "마루부리", "Batang", serif`;
+        }
+        return `${weight} ${sizePx}px "Pretendard", "Noto Sans KR", sans-serif`;
+      }
+
+      function parseLines(text) {
+        return text.split(/\r?\n/).map(l => l.replace(/[ \t]+/g, " ").trim()).filter(Boolean);
+      }
+
+      function getStartCol(len) {
+        if (state.align === "col2") return 1;
+        if (state.align === "left") return 0;
+        if (state.align === "right") return Math.max(0, state.cols - len);
+        return Math.max(0, Math.floor((state.cols - len) / 2));
+      }
+
+      function seededRandom(n) {
+        const x = Math.sin(n * 91.7 + state.seed * 37.3) * 43758.5453;
+        return x - Math.floor(x);
+      }
+
+      function buildBgStream() {
+        const words = state.words.split(/[\n,]+/).map(w => w.trim()).filter(Boolean);
+        const groups = [];
+        for (let i = 0; i < words.length; i += 6) groups.push(words.slice(i, i + 6));
+        if (!groups.length) return ["기", "억", "사", "유"];
+
+        let orderedWords;
+        if (state.shuffled) {
+          orderedWords = words.slice().sort((a, b) => seededRandom(a.length + state.seed) - seededRandom(b.length + state.seed * 2));
+        } else {
+          const shift = (state.seed - 1) % groups.length;
+          orderedWords = groups.slice(shift).concat(groups.slice(0, shift)).flat();
+        }
+
+        const chars = Array.from(orderedWords.join("").replace(/\s+/g, ""));
+        if (!chars.length) return ["기", "억", "사", "유"];
+        const offset = ((state.seed - 1) * 7) % chars.length;
+        return chars.slice(offset).concat(chars.slice(0, offset));
+      }
+
+      function buildMetaLine() {
+        const g = (state.genre || "").trim();
+        const a = (state.author || "").trim();
+        if (g && a) return `${g} ${a}`;
+        return g || a || "";
+      }
+
+      function buildHighlights(rows) {
+        const map = new Map();
+        const tLines = parseLines(state.title);
+        const sLines = parseLines(state.subtitle);
+        const metaLine = buildMetaLine();
+
+        const blockCount =
+          tLines.length +
+          (sLines.length ? 1 + sLines.length : 0) +
+          (metaLine ? 2 + 1 : 0);
+
+        const rowShift = ((state.seed - 1) % 3) - 1;
+        let r = Math.max(
+          1,
+          Math.min(rows - blockCount - 2, Math.floor(rows * 0.42) + rowShift - Math.floor(blockCount / 2))
+        );
+
+        for (const line of tLines) {
+          const chars = Array.from(line);
+          const c0 = getStartCol(chars.length);
+          chars.forEach((ch, i) => {
+            if (ch !== " " && r < rows - 2 && c0 + i < state.cols) {
+              map.set(`${r},${c0 + i}`, { ch, type: "title" });
+            }
+          });
+          r++;
+        }
+
+        if (sLines.length) {
+          r++;
+          for (const line of sLines) {
+            const chars = Array.from(line);
+            const c0 = getStartCol(chars.length);
+            chars.forEach((ch, i) => {
+              if (ch !== " " && r < rows - 2 && c0 + i < state.cols && !map.has(`${r},${c0 + i}`)) {
+                map.set(`${r},${c0 + i}`, { ch, type: "sub" });
+              }
+            });
+            r++;
+          }
+        }
+
+        if (metaLine) {
+          r += 2;
+          const chars = Array.from(metaLine);
+          const c0 = getStartCol(chars.length);
+          chars.forEach((ch, i) => {
+            if (ch !== " " && r < rows - 2 && c0 + i < state.cols && !map.has(`${r},${c0 + i}`)) {
+              map.set(`${r},${c0 + i}`, { ch, type: "meta" });
+            }
+          });
+        }
+
+        return map;
+      }
+
+      function getWaveFactor(r, c, rows) {
+        const nx = state.cols > 1 ? c / (state.cols - 1) : 0.5;
+        const ny = rows > 1 ? r / (rows - 1) : 0.5;
+        if (state.wave === "lowToHigh") return 0.55 + ((nx + ny) / 2) * 0.65;
+        if (state.wave === "highToLow") return 0.55 + (((1 - nx) + ny) / 2) * 0.65;
+        return 1;
+      }
+
+      function fitCoverPreview() {
+        const pad = 32;
+        const availW = Math.max(100, stage.clientWidth - pad);
+        const availH = Math.max(100, stage.clientHeight - pad);
+        const scale = Math.min(availW / state.w, availH / state.h);
+        canvas.style.setProperty("width", Math.floor(state.w * scale) + "px", "important");
+        canvas.style.setProperty("height", Math.floor(state.h * scale) + "px", "important");
+      }
+
+      function drawFooter(fw, skipImage = false) {
+        const logoImg = skipImage ? null : pickActiveLogoImage();
+        const footerCenterY = state.h - state.h * 0.042;
+        const maxLogoW = state.w * (state.logoScale / 100);
+        const maxLogoH = state.h * 0.04;
+        const centerX = state.w / 2;
+
+        if (logoImg && logoImg.naturalWidth && logoImg.naturalHeight) {
+          const aspect = logoImg.naturalWidth / logoImg.naturalHeight;
+          let drawW = maxLogoW;
+          let drawH = drawW / aspect;
+          if (drawH > maxLogoH) {
+            drawH = maxLogoH;
+            drawW = drawH * aspect;
+          }
+          ctx.globalAlpha = 0.96;
+          ctx.drawImage(logoImg, centerX - drawW / 2, footerCenterY - drawH / 2, drawW, drawH);
+          ctx.globalAlpha = 1;
+          return;
+        }
+
+        const logoText = (state.logoText || "").trim();
+        if (logoText && (state.logoMode === "text" || skipImage)) {
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.font = getFontFamily(fw.logo, Math.round(state.w * 0.022));
+          ctx.globalAlpha = 0.92;
+          ctx.fillStyle = state.metaColor;
+          ctx.fillText(logoText, centerX, footerCenterY);
+          ctx.globalAlpha = 1;
+        }
+      }
+
+      function draw(skipLogoImage = false) {
+        canvas.width = state.w;
+        canvas.height = state.h;
+        ctx.fillStyle = state.bg;
+        ctx.fillRect(0, 0, state.w, state.h);
+
+        const padX = state.w * 0.065;
+        const padTop = state.h * 0.065;
+        const footerH = state.h * 0.085;
+        const gridW = state.w - padX * 2;
+        const gridH = state.h - padTop - footerH;
+
+        const baseRows = state.h === 2560 ? 22 : state.h === 2400 ? 21 : 19;
+        const colFactor = state.cols === 18 ? 1.24 : state.cols === 16 ? 1.12 : 1;
+        const rows = Math.round(baseRows * colFactor);
+
+        const cellW = gridW / state.cols;
+        const cellH = gridH / rows;
+        const fw = FONT_WEIGHTS[state.font] || FONT_WEIGHTS.pretendard;
+        const colScale = state.cols === 18 ? 0.94 : 1;
+        const baseSize = Math.round(Math.min(cellW, cellH) * 0.56 * fw.sizeFactor * colScale);
+
+        const bgStream = buildBgStream();
+        const highlights = buildHighlights(rows);
+        let bgIdx = 0;
+
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < state.cols; c++) {
+            const cx = padX + (c + 0.5) * cellW;
+            const cy = padTop + (r + 0.5) * cellH;
+            const hit = highlights.get(`${r},${c}`);
+
+            if (hit) {
+              if (hit.type === "title") {
+                ctx.font = getFontFamily(fw.title, Math.round(baseSize * 1.16));
+                ctx.globalAlpha = 1;
+                ctx.fillStyle = state.titleColor;
+              } else if (hit.type === "sub") {
+                ctx.font = getFontFamily(fw.sub, Math.round(baseSize * 0.94));
+                ctx.globalAlpha = 0.92;
+                ctx.fillStyle = state.subColor;
+              } else {
+                ctx.font = getFontFamily(fw.meta, Math.round(baseSize * 0.84));
+                ctx.globalAlpha = 0.88;
+                ctx.fillStyle = state.metaColor;
+              }
+              ctx.fillText(hit.ch, cx, cy);
+            } else {
+              const ch = bgStream[bgIdx++ % bgStream.length];
+              const waveFactor = getWaveFactor(r, c, rows);
+              ctx.font = getFontFamily(fw.cloud, baseSize);
+              ctx.globalAlpha = Math.min(0.95, (state.cloudOp / 100) * waveFactor);
+              ctx.fillStyle = state.cloud;
+              ctx.fillText(ch, cx, cy);
+            }
+          }
+        }
+
+        drawFooter(fw, skipLogoImage);
+      }
+
+      function initDefaults() {
+        Object.assign(state, {
+          genre: DEFAULT_COVER.genre,
+          author: DEFAULT_COVER.author,
+          logoText: DEFAULT_COVER.logoText,
+          bg: DEFAULT_COVER.bg,
+          cloud: DEFAULT_COVER.cloud,
+          cloudOp: DEFAULT_COVER.cloudOp,
+          titleColor: DEFAULT_COVER.titleColor,
+          subColor: DEFAULT_COVER.subColor,
+          metaColor: DEFAULT_COVER.metaColor,
+          title: DEFAULT_COVER.title,
+          subtitle: DEFAULT_COVER.subtitle,
+          words: DEFAULT_COVER.words,
+          seed: 1
+        });
+        inputs.genre.value = state.genre;
+        inputs.author.value = state.author;
+        inputs.logoText.value = state.logoText;
+        inputs.logoScale.value = state.logoScale;
+        inputs.cloudOp.value = state.cloudOp;
+        inputs.title.value = state.title;
+        inputs.subtitle.value = state.subtitle;
+        inputs.words.value = state.words;
+        syncColorInputs();
+        updateLogoWarning();
+        draw();
+      }
+
+      function bindGroup(selector, handler) {
+        document.querySelectorAll(selector).forEach(btn => btn.addEventListener("click", () => {
+          document.querySelectorAll(selector).forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          handler(btn);
+        }));
+      }
+
+      $("whiteLogoFile").addEventListener("change", e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        $("whiteFileName").textContent = file.name;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => { logoImages.white = img; updateLogoWarning(); draw(); };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      $("blackLogoFile").addEventListener("change", e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        $("blackFileName").textContent = file.name;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => { logoImages.black = img; updateLogoWarning(); draw(); };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      for (const pair of colorPairs) {
+        pair.picker.addEventListener("input", e => {
+          const norm = normalizeHex(e.target.value);
+          if (norm) {
+            state[pair.stateKey] = norm;
+            pair.hex.value = norm.toUpperCase();
+            draw();
+          }
+        });
+        pair.hex.addEventListener("input", e => {
+          const norm = normalizeHex(e.target.value);
+          if (norm) {
+            state[pair.stateKey] = norm;
+            pair.picker.value = norm;
+            draw();
+          }
+        });
+        pair.hex.addEventListener("blur", e => {
+          const norm = normalizeHex(e.target.value);
+          pair.hex.value = (norm || state[pair.stateKey]).toUpperCase();
+        });
+      }
+
+      bindGroup("#sizeButtonsClean button", btn => { state.w = +btn.dataset.w; state.h = +btn.dataset.h; fitCoverPreview(); draw(); });
+      bindGroup("#colButtonsClean button", btn => { state.cols = +btn.dataset.cols; draw(); });
+      bindGroup("#fontButtons button", btn => { state.font = btn.dataset.font; draw(); });
+      bindGroup("#logoModeButtons button", btn => { state.logoMode = btn.dataset.logo; updateLogoWarning(); draw(); });
+      bindGroup("#waveButtonsActual button", btn => { state.wave = btn.dataset.wave; draw(); });
+      bindGroup("#alignButtons button", btn => { state.align = btn.dataset.align; draw(); });
+
+      $("shuffleToggleBtn").addEventListener("click", e => {
+        state.shuffled = !state.shuffled;
+        e.currentTarget.classList.toggle("active", state.shuffled);
+        draw();
+      });
+
+      inputs.genre.addEventListener("input", e => { state.genre = e.target.value; draw(); });
+      inputs.author.addEventListener("input", e => { state.author = e.target.value; draw(); });
+      inputs.logoText.addEventListener("input", e => { state.logoText = e.target.value; updateLogoWarning(); draw(); });
+
+      inputs.logoScale.addEventListener("input", e => {
+        if (e.target.value === "") return;
+        const num = Number(e.target.value);
+        if (!Number.isNaN(num)) {
+          state.logoScale = Math.min(50, Math.max(5, Math.round(num)));
+          draw();
+        }
+      });
+      inputs.logoScale.addEventListener("blur", e => {
+        const num = Number(e.target.value);
+        const clamped = Number.isNaN(num) || e.target.value.trim() === ""
+          ? state.logoScale
+          : Math.min(50, Math.max(5, Math.round(num)));
+        state.logoScale = clamped;
+        e.target.value = String(clamped);
+        draw();
+      });
+
+      inputs.cloudOp.addEventListener("input", e => {
+        const raw = e.target.value;
+        if (raw === "") return;
+        const num = Number(raw);
+        if (!Number.isNaN(num)) {
+          state.cloudOp = Math.min(100, Math.max(1, Math.round(num)));
+          draw();
+        }
+      });
+      inputs.cloudOp.addEventListener("blur", e => {
+        const num = Number(e.target.value);
+        const clamped = Number.isNaN(num) || e.target.value.trim() === ""
+          ? state.cloudOp
+          : Math.min(100, Math.max(1, Math.round(num)));
+        state.cloudOp = clamped;
+        e.target.value = String(clamped);
+        draw();
+      });
+
+      inputs.title.addEventListener("input", e => { state.title = e.target.value; draw(); });
+      inputs.subtitle.addEventListener("input", e => { state.subtitle = e.target.value; draw(); });
+      inputs.words.addEventListener("input", e => { state.words = e.target.value; draw(); });
+
+      $("shuffleBtn").addEventListener("click", () => { state.seed = (state.seed % 8) + 1; draw(); });
+      $("paperOnlyBtn").addEventListener("click", () => {
+        document.body.classList.add("cover-paper-only");
+        fitCoverPreview();
+      });
+      $("exitPaperBtn").addEventListener("click", () => {
+        document.body.classList.remove("cover-paper-only");
+        fitCoverPreview();
+      });
+
+      function triggerPngDownload(dataUrl) {
+        const a = document.createElement("a");
+        const safeTitle = (state.title.split(/\r?\n/)[0] || "cover").trim().replace(/[\\/:*?"<>|]/g, "_");
+        a.download = `${safeTitle}_${state.w}x${state.h}.png`;
+        a.href = dataUrl;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+
+      $("pngBtn").addEventListener("click", () => {
+        if (!hasKeywords()) {
+          showToast("연관 단어가 비어 있어 기본 글자('기억사유')로 PNG가 저장됩니다.");
+        }
+        try {
+          triggerPngDownload(canvas.toDataURL("image/png"));
+        } catch (err) {
+          draw(true);
+          try {
+            triggerPngDownload(canvas.toDataURL("image/png"));
+            showToast("로컬 이미지 보안 제한으로 로고 이미지만 제외하고 PNG로 저장했습니다.");
+          } catch (err2) {
+            showToast("PNG 저장에 실패했습니다. 파일 선택 로고로 다시 시도해 주세요.");
+          } finally {
+            draw(false);
+          }
+        }
+      });
+
+      $("pdfBtn").addEventListener("click", () => {
+        setBookMode("cover");
+        window.print();
+      });
+
+      new ResizeObserver(() => {
+        if (activeBookMode === "cover") fitCoverPreview();
+      }).observe(stage);
+      window.addEventListener("resize", () => {
+        if (activeBookMode === "cover") fitCoverPreview();
+      });
+
+      window.__fitCoverPreview = fitCoverPreview;
+      window.__drawCover = draw;
+
+      tryAutoLoadLogos();
+      initDefaults();
+      fitCoverPreview();
+    })();
   </script>
 </body>
 </html>
